@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Главная страница</title>
+    <!-- Подключаем стили -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Навигация / Шапка -->
+    <div class="navbar">
+        <a href="/" class="navbar-brand">✨ МойБлог</a>
+
+        <div class="navbar-links">
+            <!-- Форма поиска -->
+            <form action="/search" method="GET" style="display: flex; gap: 8px;">
+                <input type="text" name="q" class="form-control" style="width: 200px; padding: 6px 12px;"
+                    placeholder="Поиск постов..." value="{{ search_query if search_query else '' }}">
+                <button type="submit" class="btn btn-primary btn-sm">Найти</button>
+            </form>
+        </div>
+
+        <div class="navbar-user">
+            {% if user_name %}
+            <span class="greeting">Вы вошли как:</span>
+            <span class="username-link">{{ user_name }}</span>
+            <div class="user-avatar">{{ user_name[0] | upper }}</div>
+
+            <!-- Ссылка на админ-панель (только для админа) -->
+            {% if user_role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}" class="btn btn-danger btn-sm">🛡️ Админ-панель</a>
+            {% endif %}
+
+            <a href="/logout" class="btn btn-secondary btn-sm">Выйти</a>
+            {% else %}
+            <a href="{{ url_for('register') }}" class="btn btn-secondary btn-sm">Регистрация</a>
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-sm">Вход</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="container">
+
+        <!-- Секция пользователей -->
+        <div class="users-section mb-4">
+            <h3 class="section-title">Все пользователи:</h3>
+            {% if users %}
+            <ul class="users-list" style="list-style: none; display: flex; gap: 16px; flex-wrap: wrap;">
+                {% for user in users %}
+                <li>
+                    <a href="{{ url_for('user_page', user_id=user[0]) }}" class="post-tag"
+                        style="font-size: 14px; padding: 4px 12px;">
+                        {{ user[1] }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-muted">Пользователей пока нет. <a href="{{ url_for('register') }}">Зарегистрируйтесь
+                    первым!</a></p>
+            {% endif %}
+        </div>
+
+        <hr class="section-divider">
+
+        <!-- Посты -->
+        <h2 class="section-title">Последние посты</h2>
+
+        <div id="posts-container">
+            {% if posts %}
+            <ul class="posts-grid" style="list-style: none;">
+                {% for post in posts %}
+                <li class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">{{ post[1] }}</h3>
+                    </div>
+                    <div class="card-content">
+                        <p>{{ post[2][:200] }}{% if post[2]|length > 200 %}...{% endif %}</p>
+                    </div>
+                    <div class="card-footer">
+                        <div class="post-author">
+                            <span>Автор:</span>
+                            <!-- Проверка, если post[3] это ID, можно вывести имя, если оно есть в кортеже -->
+                            <a href="#" class="author-name">ID: {{ post[3] }}</a>
+                        </div>
+                        <span class="post-tag">Категория: {{ post[4] if post[4] else 'Без категории' }}</span>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <div class="empty-state">
+                <span class="emoji">📝</span>
+                <h3>Пока нет постов</h3>
+                <p>Станьте первым, кто напишет пост!</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Пагинация -->
+        {% if total_pages > 1 %}
+        <div class="pagination flex justify-center mt-4 gap-2">
+            {% if current_page > 1 %}
+            <a href="/?page={{ current_page - 1 }}" class="btn btn-secondary btn-sm">Предыдущая</a>
+            {% endif %}
+
+            <span class="text-muted" style="align-self: center;">Страница {{ current_page }} из {{ total_pages }}</span>
+
+            {% if current_page < total_pages %} <a href="/?page={{ current_page + 1 }}"
+                class="btn btn-secondary btn-sm">Следующая</a>
+                {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- Кнопка создания поста -->
+        {% if user_name %}
+        <div class="user-actions mt-4 text-center">
+            <a href="{{ url_for('add_post') }}" class="btn btn-primary btn-lg">➕ Создать новый пост</a>
+        </div>
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>

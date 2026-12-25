@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя {{ user[1] }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+        <!-- Шапка профиля -->
+        <div class="profile-header">
+            <div class="profile-avatar">{{ user[1][0] | upper }}</div>
+            <div class="profile-info">
+                <h1>{{ user[1] }}</h1>
+                <p class="email">📧 {{ user[2] }}</p>
+                <div class="stats">
+                    <span>📝 <strong>{{ posts|length }}</strong> постов</span>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="section-title">📚 Посты пользователя</h3>
+
+        <!-- Список постов -->
+        {% if posts %}
+        <div class="posts-grid">
+            {% for post in posts %}
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">{{ post[1] }}</h3>
+                </div>
+                <div class="card-content">
+                    {{ post[2][:200] }}{% if post[2]|length > 200 %}...{% endif %}
+                </div>
+                <div class="card-footer">
+                    <span class="post-tag">#пост</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <!-- Пустое состояние (исправлены теги!) -->
+        <div class="empty-state">
+            <span class="emoji">📝</span>
+            <h3>У пользователя пока нет постов</h3>
+            <p>Загляните позже!</p>
+        </div>
+        {% endif %}
+
+        <div class="mt-4">
+            <a href="/" class="btn btn-secondary">← На главную</a>
+        </div>
+    </div>
+
+</body>
+
+</html>

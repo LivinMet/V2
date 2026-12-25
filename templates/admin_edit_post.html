@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Редактирование поста #{{ post[0] }} - Админ-панель</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Навигация админки -->
+    <div class="navbar">
+        <a href="/" class="navbar-brand">✨ МойБлог</a>
+        <div class="navbar-links">
+            <a href="/admin" class="btn btn-secondary btn-sm">Главная</a>
+            <a href="/admin/users" class="btn btn-secondary btn-sm">Пользователи</a>
+            <a href="/admin/posts" class="btn btn-secondary btn-sm">Посты</a>
+            <a href="/" class="btn btn-primary btn-sm">На сайт</a>
+        </div>
+        <div class="navbar-user">
+            <span class="greeting">Вы вошли как:</span>
+            <span class="username-link">{{ user_name }}</span>
+            <div class="user-avatar">{{ user_name[0] | upper }}</div>
+            <a href="/logout" class="btn btn-danger btn-sm">Выйти</a>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="container container-sm fade-in">
+        <div class="card">
+            <h2 class="section-title">✏️ Редактирование поста #{{ post[0] }}</h2>
+            <p class="text-muted mb-3">Внесите необходимые изменения и сохраните результат.</p>
+
+            {% if error %}
+            <div class="alert alert-error mb-3">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <form method="POST" autocomplete="off">
+                <div class="form-group">
+                    <label for="title">📌 Заголовок</label>
+                    <input type="text" class="form-control" id="title" name="title" value="{{ post[1] }}"
+                        maxlength="200" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="category">📂 Категория</label>
+                    <select class="form-control" id="category" name="category" required>
+                        <option value="">Выберите категорию</option>
+                        {% for category in categories %}
+                        <option value="{{ category[0] }}" {% if category[0]==post[4] %}selected{% endif %}>
+                            {{ category[1] }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="content">📝 Содержание</label>
+                    <textarea class="form-control" id="content" name="content" required
+                        style="min-height: 250px;">{{ post[2] or '' }}</textarea>
+                </div>
+
+                <div class="flex gap-2 mt-3">
+                    <button type="submit" class="btn btn-primary btn-lg">💾 Сохранить изменения</button>
+                    <a href="/admin/posts" class="btn btn-secondary btn-lg">Отмена</a>
+                </div>
+            </form>
+
+            <div class="mt-3 text-muted" style="font-size: 13px;">
+                Автор поста: ID {{ post[3] }}
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>
